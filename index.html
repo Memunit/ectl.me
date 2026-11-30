@@ -4611,6 +4611,7 @@ header { align-items: center; }
 						.hp-parts-table tbody tr:nth-child(odd) { background: var(--accent-glow); }
 						.hp-parts-table tbody tr:hover { background: var(--panel-border); }
 						.hp-parts-table td.hp-copy-cell { width: 1%; white-space: nowrap; text-align: right; }
+						.hp-parts-table td.hp-check-cell { width: 1%; white-space: nowrap; text-align: center; }
 					</style>
 
 					<!-- HP PartSurfer -->
@@ -4631,6 +4632,7 @@ header { align-items: center; }
 								<div class="tool-row" style="justify-content:space-between;flex-wrap:wrap;gap:8px">
 									<strong id="tool-hp-title" style="font-size:0.85rem"></strong>
 									<div class="tool-row" style="gap:6px;flex-wrap:wrap">
+										<button class="btn btn-small" id="tool-hp-copy-checked" type="button" disabled>Copy checked</button>
 										<button class="btn btn-small" id="tool-hp-copy" type="button">Copy parts</button>
 										<button class="btn btn-small" id="tool-hp-csv" type="button">⤓ CSV</button>
 									</div>
@@ -8751,6 +8753,7 @@ header { align-items: center; }
 					const HP_KEY = 'ectl_hp_parts_v1';
 					const SERIAL_KEY = 'ectl_hp_serials_v1';
 					let current = null;
+					const hpChecked = new Set();
 					let pendingSerial = null;
 
 					const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -8861,6 +8864,7 @@ header { align-items: center; }
 
 					function showParts(title, parts, pn) {
 						current = { title: title, pn: pn, parts: parts };
+						hpChecked.clear();
 						if (filterEl) filterEl.value = '';
 						if (resultsEl) resultsEl.style.display = 'block';
 						renderPartsTable();
@@ -8868,22 +8872,36 @@ header { align-items: center; }
 
 					// Render the parts table, filtered by the search box (matches part #,
 					// category or description). Copy buttons keep the real index.
+					function updateCheckedButton() {
+						const b = document.getElementById('tool-hp-copy-checked');
+						if (!b) return;
+						b.disabled = hpChecked.size === 0;
+						b.textContent = 'Copy checked' + (hpChecked.size ? (' (' + hpChecked.size + ')') : '');
+					}
+					function hayOf(p) { return ((p.PartNumber || '') + ' ' + (p.Category || '') + ' ' + (p.Description || '')).toLowerCase(); }
 					function renderPartsTable() {
 						if (!listEl || !current) return;
 						const q = filterEl ? filterEl.value.trim().toLowerCase() : '';
 						const parts = current.parts || [];
 						const idxs = [];
 						for (let i = 0; i < parts.length; i++) {
-							const p = parts[i];
-							const hay = ((p.PartNumber || '') + ' ' + (p.Category || '') + ' ' + (p.Description || '')).toLowerCase();
-							if (!q || hay.indexOf(q) !== -1) idxs.push(i);
+							if (!q || hayOf(parts[i]).indexOf(q) !== -1) idxs.push(i);
 						}
 						const rows = idxs.map((i) => {
 							const p = parts[i];
-							return '<tr><td style="font-family:monospace;white-space:nowrap">' + esc(p.PartNumber) + '</td><td style="white-space:nowrap">' + esc(p.Category) + '</td><td>' + esc(p.Description) + '</td><td class="hp-copy-cell"><button class="btn btn-small" data-hp-copy-idx="' + i + '" type="button" title="Copy part number + description">Copy</button></td></tr>';
+							const checked = hpChecked.has(i) ? ' checked' : '';
+							return '<tr><td class="hp-check-cell"><input type="checkbox" data-hp-check="' + i + '"' + checked + ' aria-label="Select part" /></td><td style="font-family:monospace;white-space:nowrap">' + esc(p.PartNumber) + '</td><td style="white-space:nowrap">' + esc(p.Category) + '</td><td>' + esc(p.Description) + '</td><td class="hp-copy-cell"><button class="btn btn-small" data-hp-copy-idx="' + i + '" type="button" title="Copy part number + description">Copy</button></td></tr>';
 						}).join('');
-						const empty = '<tr><td colspan="4" style="padding:10px;color:var(--muted)">No parts match "' + esc(q) + '".</td></tr>';
-						listEl.innerHTML = '<table class="hp-parts-table"><thead><tr><th>Part #</th><th>Category</th><th>Description</th><th></th></tr></thead><tbody>' + (rows || empty) + '</tbody></table>';
+						const empty = '<tr><td colspan="5" style="padding:10px;color:var(--muted)">No parts match "' + esc(q) + '".</td></tr>';
+						listEl.innerHTML = '<table class="hp-parts-table"><thead><tr><th style="width:1%"><input type="checkbox" id="hp-sel-all" aria-label="Select all visible parts" /></th><th>Part #</th><th>Category</th><th>Description</th><th></th></tr></thead><tbody>' + (rows || empty) + '</tbody></table>';
+						const selAll = listEl.querySelector('#hp-sel-all');
+						if (selAll) {
+							const total = idxs.length;
+							const sel = idxs.filter((i) => hpChecked.has(i)).length;
+							selAll.checked = total > 0 && sel === total;
+							selAll.indeterminate = sel > 0 && sel < total;
+						}
+						updateCheckedButton();
 						if (titleEl) titleEl.textContent = current.title + (current.pn ? ' · ' + current.pn : '') + (q ? ' (' + idxs.length + '/' + parts.length + ')' : '');
 					}
 
@@ -8996,6 +9014,44 @@ header { align-items: center; }
 						}
 						catch (err) { setStatus('Error: ' + err.message); }
 						finally { searchBtn.disabled = false; }
+					});
+
+					listEl?.addEventListener('change', (e) => {
+						const all = e.target.closest('#hp-sel-all');
+						if (all) {
+							const parts = (current && current.parts) || [];
+							const q = filterEl ? filterEl.value.trim().toLowerCase() : '';
+							for (let i = 0; i < parts.length; i++) {
+								if (q && hayOf(parts[i]).indexOf(q) === -1) continue;
+								if (all.checked) hpChecked.add(i); else hpChecked.delete(i);
+							}
+							listEl.querySelectorAll('[data-hp-check]').forEach((cb) => { cb.checked = hpChecked.has(parseInt(cb.getAttribute('data-hp-check'), 10)); });
+							all.indeterminate = false;
+							updateCheckedButton();
+							return;
+						}
+						const cb = e.target.closest('[data-hp-check]');
+						if (cb) {
+							const i = parseInt(cb.getAttribute('data-hp-check'), 10);
+							if (cb.checked) hpChecked.add(i); else hpChecked.delete(i);
+							const selAll = listEl.querySelector('#hp-sel-all');
+							if (selAll) {
+								const boxes = Array.from(listEl.querySelectorAll('[data-hp-check]'));
+								const sel = boxes.filter((x) => x.checked).length;
+								selAll.checked = boxes.length > 0 && sel === boxes.length;
+								selAll.indeterminate = sel > 0 && sel < boxes.length;
+							}
+							updateCheckedButton();
+						}
+					});
+					document.getElementById('tool-hp-copy-checked')?.addEventListener('click', (e) => {
+						if (!current) return;
+						const parts = current.parts || [];
+						const lines = Array.from(hpChecked).sort((a, b) => a - b).map((i) => {
+							const p = parts[i];
+							return p ? (p.PartNumber + (p.Description ? (' — ' + p.Description) : '')) : '';
+						}).filter(Boolean);
+						if (lines.length) toolCopy(lines.join('\n'), e.currentTarget);
 					});
 
 					function renderSaved() {
