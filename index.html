@@ -3948,6 +3948,13 @@ header { align-items: center; }
 .rep-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 #rep-jira-text { min-height: 320px; max-height: 60vh; resize: vertical; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 0.82rem; line-height: 1.45; }
 .rep-modal-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.rep-jira-list { display: flex; flex-direction: column; gap: 8px; max-height: 60vh; overflow: auto; }
+.rep-jira-list[hidden] { display: none !important; }
+.rep-jira-card { border: 1px solid var(--panel-border); border-radius: 4px; padding: 8px; display: flex; flex-direction: column; gap: 6px; background: var(--card-bg); }
+.rep-jira-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.8rem; }
+.rep-jira-card-serial { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-weight: 700; }
+.rep-jira-card-decision { color: var(--muted); font-size: 0.74rem; font-weight: 600; flex: 1; }
+.rep-jira-card textarea { min-height: 170px; max-height: 40vh; resize: vertical; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 0.8rem; line-height: 1.45; }
 		</style>
 		<style id="printing">
 /* ── Printing tab: A4 labels 24-up (70 × 36 mm) ─────────── */
@@ -4730,13 +4737,14 @@ header { align-items: center; }
 								<select class="tool-select" id="rep-model" aria-label="Model" style="flex:1;min-width:220px"></select>
 							</div>
 							<div class="tool-row" style="flex-wrap:wrap;gap:12px;align-items:flex-end">
-								<label class="tool-label">Serial<br><input class="input" id="rep-serial" type="text" placeholder="e.g. 5CD5153HTV" style="width:170px" autocomplete="off" /></label>
-								<button class="btn btn-small btn-accent" id="rep-load-serial" type="button">📦 Load parts from serial</button>
+								<label class="tool-label">Serial(s) — one per line<br><textarea class="input" id="rep-serial" rows="2" placeholder="e.g. 5CD5153HTV&#10;5CD5154ABC" style="width:220px;resize:vertical;min-height:48px;font-family:ui-monospace,monospace;font-size:0.82rem" autocomplete="off" spellcheck="false"></textarea></label>
+								<button class="btn btn-small btn-accent" id="rep-load-serial" type="button" title="Loads parts for the first serial in the list">📦 Load parts from serial</button>
 								<label class="tool-label">Warranty start<br><input class="input" id="rep-start" type="date" style="width:160px" /></label>
 								<label class="tool-label">Year<br><select class="tool-select" id="rep-year"><option value="">auto</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label>
 							</div>
 							<p class="hint" id="rep-age-note" style="font-size:0.8rem;color:var(--muted);margin:0"></p>
 							<p class="hint" id="rep-decode-note" style="font-size:0.78rem;color:var(--muted);margin:0"></p>
+							<p class="hint" id="rep-serial-note" style="font-size:0.78rem;color:var(--muted);margin:0"></p>
 
 							<div class="tool-row" style="flex-wrap:wrap;gap:12px;align-items:flex-end">
 								<label class="tool-label">HP product #<br><input class="input" id="rep-hp-pn" type="text" placeholder="e.g. K4Q94UA" style="width:150px" autocomplete="off" /></label>
@@ -6920,10 +6928,11 @@ header { align-items: center; }
 		<div id="rep-jira-overlay" class="rep-modal-overlay" hidden role="dialog" aria-modal="true" aria-label="Jira-ready text">
 		<div class="rep-modal">
 			<div class="rep-modal-head">
-				<strong>Jira-ready text</strong>
+				<strong id="rep-jira-title">Jira-ready text</strong>
 				<button class="btn btn-small" id="rep-jira-close" type="button" aria-label="Close">✕</button>
 			</div>
 			<textarea class="input" id="rep-jira-text" spellcheck="false" placeholder="Jira-ready text…"></textarea>
+			<div class="rep-jira-list" id="rep-jira-list" hidden></div>
 			<div class="rep-modal-actions">
 				<button class="btn btn-accent btn-small" id="rep-jira-copy" type="button">📋 Copy</button>
 				<button class="btn btn-small" id="rep-jira-regen" type="button">↻ Regenerate</button>
@@ -18322,6 +18331,22 @@ function _applySlash(cmd, ta) {
 			function priceOf(pn) { return (db.partPrices && db.partPrices[pn] != null) ? db.partPrices[pn] : 0; }
 			function loadSerials() { try { return JSON.parse(localStorage.getItem(SERIAL_KEY)) || {}; } catch (e) { return {}; } }
 			function saveSerials(d) { try { localStorage.setItem(SERIAL_KEY, JSON.stringify(d)); } catch (e) {} }
+			function getSerials() {
+				const seen = new Set();
+				return String(serialEl.value || '').toUpperCase().split(/[\s,;]+/).map((s) => s.trim()).filter((s) => {
+					if (!s || seen.has(s)) return false;
+					seen.add(s);
+					return true;
+				});
+			}
+			function primarySerial() { const list = getSerials(); return list.length ? list[0] : ''; }
+			function updateSerialNote() {
+				const list = getSerials();
+				const note = $('rep-serial-note');
+				if (note) note.textContent = list.length > 1 ? (list.length + ' serials — the first (' + list[0] + ') is used to load parts; every serial gets its own text with its own decoded warranty start (unless manually overridden for the first).') : '';
+				const jiraBtn = $('rep-jira');
+				if (jiraBtn) jiraBtn.textContent = '📋 Jira text' + (list.length > 1 ? ' (' + list.length + ')' : '');
+			}
 			function candidateProducts(body) {
 				const out = [];
 				const push = (v) => {
@@ -18650,8 +18675,9 @@ function _applySlash(cmd, ta) {
 					}
 				} catch (e) { hpStatus.textContent = 'Serial lookup error: ' + e.message; }
 			}
-			$('rep-load-serial')?.addEventListener('click', () => resolveSerial(serialEl.value));
-			serialEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); resolveSerial(serialEl.value); } });
+			$('rep-load-serial')?.addEventListener('click', () => resolveSerial(primarySerial()));
+			serialEl.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); resolveSerial(primarySerial()); } });
+			serialEl.addEventListener('input', updateSerialNote);
 			serialEl.addEventListener('change', autoDecodeSerial);
 			serialEl.addEventListener('blur', autoDecodeSerial);
 			candsEl?.addEventListener('change', () => { if (candsEl.value && candsEl.dataset.serial) resolveSerial(candsEl.dataset.serial, candsEl.value); });
@@ -18705,15 +18731,18 @@ function _applySlash(cmd, ta) {
 			partsFilterEl?.addEventListener('input', renderHPParts);
 
 			// ── Age ──
-			function computeYear() {
-				if (yearSel.value) return parseInt(yearSel.value, 10);
-				const s = startEl.value; if (!s) return null;
+			function yearFromDate(s) {
+				if (!s) return null;
 				const sd = new Date(s + 'T00:00:00'); if (isNaN(sd)) return null;
 				const now = new Date();
 				let months = (now.getFullYear() - sd.getFullYear()) * 12 + (now.getMonth() - sd.getMonth());
 				if (now.getDate() < sd.getDate()) months--;
 				if (months < 0) months = 0;
 				return Math.min(5, Math.floor(months / 12) + 1);
+			}
+			function computeYear() {
+				if (yearSel.value) return parseInt(yearSel.value, 10);
+				return yearFromDate(startEl.value);
 			}
 			// Decode HP serial → manufacture date (4th char = year digit, 5-6 = ISO week).
 			// Known heuristic for HP notebooks; year disambiguated with the model year.
@@ -18743,7 +18772,7 @@ function _applySlash(cmd, ta) {
 				return { year: year, week: wk, dateISO: isoWeekDate(year, wk).toISOString().slice(0, 10) };
 			}
 			function autoDecodeSerial(force) {
-				const sn = serialEl.value.trim().toUpperCase();
+				const sn = primarySerial();
 				const dn = $('rep-decode-note');
 				if (!sn) {
 					if (dn) dn.textContent = '';
@@ -18774,9 +18803,9 @@ function _applySlash(cmd, ta) {
 			yearSel.addEventListener('change', renderSummary);
 
 			// ── Calculation ──
-			function calc() {
+			function calc(yearOverride) {
 				const m = cur(); if (!m) return null;
-				const year = computeYear();
+				const year = (yearOverride === undefined) ? computeYear() : yearOverride;
 				const limit = (year && m.limits && m.limits[year] != null) ? m.limits[year] : null;
 				let total = 0;
 				const rows = [];
@@ -18812,14 +18841,27 @@ function _applySlash(cmd, ta) {
 					'</div>';
 			}
 
-			// ── Jira-ready copy ──
-			function buildJiraText() {
-				const m = cur(); if (!m) return '';
-				const r = calc(); if (!r) return '';
-				const sn = serialEl.value.trim();
+			// ── Jira-ready copy (one block per serial) ──
+			function manualStartValue() {
+				return (startEl.value && startEl.dataset.auto !== '1') ? startEl.value : '';
+			}
+			function serialInfo(sn, isPrimary) {
+				const m = cur();
+				const my = (m && m.year) ? parseInt(m.year, 10) : null;
+				const dec = decodeSerialDate(sn, my);
+				const manual = manualStartValue();
+				let dateISO = dec ? dec.dateISO : '';
+				if (isPrimary && manual) dateISO = manual;
+				if (!dec && !dateISO) dateISO = manual;
+				const year = yearSel.value ? parseInt(yearSel.value, 10) : (dateISO ? yearFromDate(dateISO) : null);
+				return { serial: sn, dateISO: dateISO, year: year };
+			}
+			function buildJiraBlock(info) {
+				const m = cur(); if (!m) return null;
+				const r = calc(info.year); if (!r) return null;
 				const lines = [];
-				lines.push('Model: ' + label(m) + (sn ? ('  ·  Serial: ' + sn) : ''));
-				if (startEl.value) lines.push('Warranty start: ' + startEl.value + (r.year ? ('  ·  year ' + r.year) : ''));
+				lines.push('Model: ' + label(m) + (info.serial ? ('  ·  Serial: ' + info.serial) : ''));
+				if (info.dateISO) lines.push('Warranty start: ' + info.dateISO + (r.year ? ('  ·  year ' + r.year) : ''));
 				if (r.rows.length) {
 					lines.push('Parts:');
 					for (const x of r.rows) lines.push('- ' + x.pn + (x.desc ? (' — ' + x.desc) : '') + (x.price ? (' — ' + fmt(x.price)) : ''));
@@ -18828,18 +18870,81 @@ function _applySlash(cmd, ta) {
 				lines.push('Estimated cost: ' + fmt(r.total));
 				if (r.limit != null) lines.push('Repair limit (year ' + r.year + '): ' + fmt(r.limit));
 				lines.push('Decision: ' + (r.verdict === 'repair' ? 'REPAIR' : (r.verdict === 'dispose' ? 'DISPOSE' : '—')));
-				return lines.join('\n');
+				return { serial: info.serial, verdict: r.verdict, text: lines.join('\n') };
+			}
+			function buildJiraBlocks() {
+				const m = cur(); if (!m) return [];
+				const serials = getSerials();
+				if (!serials.length) {
+					const b = buildJiraBlock({ serial: '', dateISO: startEl.value, year: computeYear() });
+					return b ? [b] : [];
+				}
+				return serials.map((sn, i) => buildJiraBlock(serialInfo(sn, i === 0))).filter(Boolean);
+			}
+			function buildJiraText() {
+				return buildJiraBlocks().map((b) => b.text).join('\n\n---\n\n');
 			}
 			const jiraOverlay = document.getElementById('rep-jira-overlay');
 			const jiraTextArea = document.getElementById('rep-jira-text');
+			const jiraList = document.getElementById('rep-jira-list');
+			const jiraTitleEl = document.getElementById('rep-jira-title');
+			const jiraCopyBtn = $('rep-jira-copy');
 			const jiraModalStatus = document.getElementById('rep-jira-modal-status');
+			function renderJiraModal() {
+				const blocks = buildJiraBlocks();
+				if (!blocks.length) return false;
+				const bulk = blocks.length > 1;
+				if (jiraTitleEl) jiraTitleEl.textContent = bulk ? ('Jira-ready text — ' + blocks.length + ' serials') : 'Jira-ready text';
+				if (jiraCopyBtn) jiraCopyBtn.textContent = bulk ? '📋 Copy all' : '📋 Copy';
+				if (jiraList) {
+					jiraList.hidden = !bulk;
+					jiraList.innerHTML = '';
+				}
+				if (jiraTextArea) jiraTextArea.hidden = bulk;
+				if (bulk) {
+					if (jiraList) {
+						jiraList.innerHTML = blocks.map((b, i) => {
+							const dec = b.verdict === 'repair' ? '✅ REPAIR' : (b.verdict === 'dispose' ? '⛔ DISPOSE' : '—');
+							return '<div class="rep-jira-card">' +
+								'<div class="rep-jira-card-head">' +
+								'<span class="rep-jira-card-serial">' + esc(b.serial || ('Text ' + (i + 1))) + '</span>' +
+								'<span class="rep-jira-card-decision">' + dec + '</span>' +
+								'<button class="btn btn-small btn-accent" data-jira-card-copy="' + i + '" type="button">📋 Copy</button>' +
+								'</div>' +
+								'<textarea class="input" data-jira-card-text="' + i + '" spellcheck="false"></textarea>' +
+								'</div>';
+						}).join('');
+						jiraList.querySelectorAll('[data-jira-card-text]').forEach((el) => {
+							const idx = Number(el.getAttribute('data-jira-card-text'));
+							if (blocks[idx]) el.value = blocks[idx].text;
+						});
+						jiraList.querySelectorAll('[data-jira-card-copy]').forEach((btn) => {
+							btn.addEventListener('click', () => {
+								const idx = Number(btn.getAttribute('data-jira-card-copy'));
+								const ta = jiraList.querySelector('[data-jira-card-text="' + idx + '"]');
+								const text = ta ? ta.value : ((blocks[idx] && blocks[idx].text) || '');
+								navigator.clipboard?.writeText(text).catch(() => {});
+								if (jiraModalStatus) jiraModalStatus.textContent = 'Copied ' + ((blocks[idx] && blocks[idx].serial) || ('text ' + (idx + 1)));
+							});
+						});
+					}
+				} else {
+					if (jiraTextArea) jiraTextArea.value = blocks[0].text;
+				}
+				return true;
+			}
+			function currentJiraAllText() {
+				if (!jiraTextArea) return '';
+				if (!jiraTextArea.hidden) return jiraTextArea.value;
+				if (!jiraList) return '';
+				return Array.from(jiraList.querySelectorAll('[data-jira-card-text]')).map((t) => t.value).join('\n\n---\n\n');
+			}
 			function openJiraPreview() {
-				const text = buildJiraText();
-				if (!text) { if (importStatus) importStatus.textContent = 'Pick a model first.'; return; }
-				if (jiraTextArea) jiraTextArea.value = text;
+				if (!renderJiraModal()) { if (importStatus) importStatus.textContent = 'Pick a model first.'; return; }
 				if (jiraModalStatus) jiraModalStatus.textContent = '';
 				if (jiraOverlay) jiraOverlay.hidden = false;
-				if (jiraTextArea) jiraTextArea.focus();
+				if (jiraTextArea && !jiraTextArea.hidden) jiraTextArea.focus();
+				else jiraList?.querySelector('textarea')?.focus();
 			}
 			function closeJiraPreview() { if (jiraOverlay) jiraOverlay.hidden = true; }
 			$('rep-jira')?.addEventListener('click', openJiraPreview);
@@ -18847,15 +18952,15 @@ function _applySlash(cmd, ta) {
 			jiraOverlay?.addEventListener('click', (e) => { if (e.target === jiraOverlay) closeJiraPreview(); });
 			document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && jiraOverlay && !jiraOverlay.hidden) closeJiraPreview(); });
 			$('rep-jira-copy')?.addEventListener('click', () => {
-				const text = jiraTextArea ? jiraTextArea.value : '';
+				const text = currentJiraAllText();
 				navigator.clipboard?.writeText(text).catch(() => {});
 				if (jiraModalStatus) jiraModalStatus.textContent = 'Copied';
 			});
 			$('rep-jira-regen')?.addEventListener('click', () => {
-				const text = buildJiraText();
-				if (text && jiraTextArea) { jiraTextArea.value = text; if (jiraModalStatus) jiraModalStatus.textContent = 'Regenerated'; }
+				if (renderJiraModal() && jiraModalStatus) jiraModalStatus.textContent = 'Regenerated';
 			});
 
+			updateSerialNote();
 			renderModels();
 		})();
 
