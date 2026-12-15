@@ -3949,6 +3949,57 @@ header { align-items: center; }
 #rep-jira-text { min-height: 320px; max-height: 60vh; resize: vertical; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 0.82rem; line-height: 1.45; }
 .rep-modal-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 		</style>
+		<style id="printing">
+/* ── Printing tab: A4 labels 24-up (70 × 36 mm) ─────────── */
+#panel-printing .pr-topbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 4px 0 14px; }
+#panel-printing .pr-layout { display: flex; align-items: flex-start; gap: 18px; }
+#panel-printing .pr-sheet-col { flex: 0 1 480px; min-width: 0; }
+#panel-printing .pr-editor-col { flex: 1 1 360px; min-width: 0; }
+@media (max-width: 880px) {
+	#panel-printing .pr-layout { flex-direction: column; }
+	#panel-printing .pr-sheet-col, #panel-printing .pr-editor-col { width: 100%; flex-basis: auto; }
+}
+#panel-printing .pr-sheet-wrap { position: relative; background: var(--panel-bg); border: 1px solid var(--panel-border); border-radius: 6px; padding: 10px; overflow: hidden; }
+#panel-printing .pr-sheet-frame { position: relative; width: 100%; }
+#panel-printing .pr-sheet { position: absolute; top: 0; left: 0; width: 210mm; height: 297mm; background: #fff; color: #000; transform-origin: top left; box-shadow: 0 0 0 1px rgba(15,23,42,.18); }
+#panel-printing .pr-sheet-label { position: absolute; box-sizing: border-box; overflow: hidden; background: #fff; color: #000; cursor: pointer; outline: 0.2mm dashed rgba(100,116,139,.5); outline-offset: -0.1mm; user-select: none; }
+#panel-printing .pr-sheet-label:hover { outline: 0.35mm solid color-mix(in srgb, var(--accent) 65%, transparent); z-index: 2; }
+#panel-printing .pr-sheet-label.selected { outline: 0.5mm solid var(--accent); z-index: 3; }
+#panel-printing .pr-sheet-label.excluded .pr-sheet-label-content { opacity: .35; }
+#panel-printing .pr-sheet-label-inner { position: absolute; inset: 0; padding: 3mm; overflow: hidden; }
+#panel-printing .pr-sheet-label-content { display: block; }
+#panel-printing .pr-slot-num { position: absolute; top: 0.9mm; right: 1.6mm; font: 600 6pt/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #94a3b8; pointer-events: none; opacity: 0; transition: opacity .12s; }
+#panel-printing .pr-sheet-label:hover .pr-slot-num, #panel-printing .pr-sheet-label.selected .pr-slot-num { opacity: .95; color: var(--accent); }
+#panel-printing .pr-sheet-label.empty .pr-slot-num { top: 50%; left: 50%; right: auto; transform: translate(-50%, -50%); font-size: 10pt; opacity: .55; color: #94a3b8; }
+#panel-printing .pr-label-content { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.25; color: #000; word-wrap: break-word; overflow-wrap: anywhere; }
+#panel-printing .pr-label-content p, #panel-printing .pr-label-content div { margin: 0; }
+#panel-printing .pr-label-content h1, #panel-printing .pr-label-content h2, #panel-printing .pr-label-content h3, #panel-printing .pr-label-content h4 { margin: 0; line-height: 1.12; font-weight: 700; }
+#panel-printing .pr-label-content h1 { font-size: 1.5em; }
+#panel-printing .pr-label-content h2 { font-size: 1.35em; }
+#panel-printing .pr-label-content h3 { font-size: 1.2em; }
+#panel-printing .pr-label-content h4 { font-size: 1.05em; }
+#panel-printing .pr-label-content ul, #panel-printing .pr-label-content ol { margin: 0; padding-left: 1.15em; }
+#panel-printing .pr-label-content li { margin: 0; }
+#panel-printing .pr-label-content pre, #panel-printing .pr-label-content code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+#panel-printing .pr-label-content pre { margin: 0; white-space: pre-wrap; word-break: break-word; font-size: 0.9em; }
+#panel-printing .pr-label-content blockquote { margin: 0; padding-left: 1em; border-left: 0.5mm solid #94a3b8; }
+#panel-printing .pr-label-content a { color: inherit; text-decoration: underline; }
+#panel-printing .pr-editor-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 0 0 8px; }
+#panel-printing .pr-label-name { font-weight: 700; font-size: 0.9rem; }
+#panel-printing .pr-label-pos { font-size: 0.76rem; color: var(--muted); font-weight: 500; margin-left: 6px; }
+#panel-printing .pr-editor-stage { display: flex; align-items: center; justify-content: center; box-sizing: border-box; background: var(--panel-bg); border: 1px solid var(--panel-border); border-radius: 6px; padding: 12px; min-height: 180px; overflow: hidden; }
+#panel-printing .pr-editor-scaler { position: relative; flex: none; }
+#panel-printing .pr-label-editor { position: absolute; left: 0; top: 0; box-sizing: border-box; padding: 3mm; background: #fff; color: #000; overflow: hidden; outline: none; transform-origin: top left; border-radius: 0; caret-color: #000; white-space: normal; cursor: text; box-shadow: 0 0 0 1px var(--panel-border); transition: box-shadow .12s; }
+#panel-printing .pr-label-editor:focus { box-shadow: 0 0 0 2px var(--accent); }
+#panel-printing .pr-label-editor:empty:before { content: attr(data-placeholder); color: #94a3b8; pointer-events: none; }
+#panel-printing .pr-editor-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+#panel-printing .pr-overflow { font-size: 0.76rem; color: #b45309; font-weight: 600; }
+#panel-printing .pr-cal { margin-top: 12px; border: 1px solid var(--panel-border); border-radius: 6px; background: var(--card-bg); padding: 8px 10px; }
+#panel-printing .pr-cal summary { cursor: pointer; font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+#panel-printing .pr-cal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; margin: 10px 0; }
+#panel-printing .pr-cal-grid label { display: flex; flex-direction: column; gap: 3px; font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+#panel-printing .pr-cal-grid input { width: 100%; box-sizing: border-box; }
+		</style>
 	</head>
 
 	<body>
@@ -4070,6 +4121,7 @@ header { align-items: center; }
 				<button class="tab" id="tab-hp" type="button" role="tab" aria-controls="panel-hp" aria-selected="false">HP Parts</button>
 				<button class="tab" id="tab-repair" type="button" role="tab" aria-controls="panel-repair" aria-selected="false">Repair</button>
 				<button class="tab" id="tab-scanner" type="button" role="tab" aria-controls="panel-scanner" aria-selected="false">Scanner</button>
+				<button class="tab" id="tab-printing" type="button" role="tab" aria-controls="panel-printing" aria-selected="false">Printing</button>
 										<button class="tab" id="tab-admin" type="button" role="tab" aria-controls="panel-admin" aria-selected="false" hidden>Accounts</button>
 						<span class="tab-indicator" id="app-tab-indicator"></span>
 					</div>
@@ -4939,6 +4991,90 @@ header { align-items: center; }
 								<span class="tool-label" id="cv-status"></span>
 							</div>
 							<div id="cv-preview" style="margin-top:10px"></div>
+						</div>
+					</div>
+				</section>
+
+				<!-- Printing panel -->
+				<section class="panel" id="panel-printing" role="tabpanel" aria-labelledby="tab-printing" hidden>
+					<p class="subtitle" style="margin:0 0 8px">Printing</p>
+					<p class="hint" style="font-size:0.82rem;color:var(--muted);margin-top:0">A4 sheet of 24 labels, 70 × 36 mm (3 columns × 8 rows). Click a label on the sheet to edit it, then print. In the print dialog choose <strong>Scale 100% / Actual size</strong> and margins <strong>None</strong>.</p>
+					<div class="pr-topbar">
+						<button class="btn btn-accent" id="pr-print-sheet" type="button" title="Print all included labels with content">🖨 Print sheet</button>
+						<button class="btn" id="pr-clear-all" type="button">Clear all labels</button>
+						<span class="tool-label" id="pr-status" role="status"></span>
+					</div>
+					<div class="pr-layout">
+						<div class="pr-sheet-col">
+							<div class="pr-sheet-wrap">
+								<div class="pr-sheet-frame" id="pr-sheet-frame">
+									<div class="pr-sheet" id="pr-sheet" aria-label="A4 label sheet preview"></div>
+								</div>
+							</div>
+							<details class="pr-cal">
+								<summary>Sheet setup — 70 × 36 mm · 3 × 8 · margins / offset</summary>
+								<div class="pr-cal-grid">
+									<label>Label width (mm)<input class="input" id="pr-cal-w" type="number" min="10" max="210" step="0.1" /></label>
+									<label>Label height (mm)<input class="input" id="pr-cal-h" type="number" min="10" max="297" step="0.1" /></label>
+									<label>Columns<input class="input" id="pr-cal-cols" type="number" min="1" max="6" step="1" /></label>
+									<label>Rows<input class="input" id="pr-cal-rows" type="number" min="1" max="12" step="1" /></label>
+									<label>Column gap (mm)<input class="input" id="pr-cal-gapx" type="number" min="0" max="20" step="0.1" /></label>
+									<label>Row gap (mm)<input class="input" id="pr-cal-gapy" type="number" min="0" max="20" step="0.1" /></label>
+									<label>Offset X (mm)<input class="input" id="pr-cal-offx" type="number" step="0.1" /></label>
+									<label>Offset Y (mm)<input class="input" id="pr-cal-offy" type="number" step="0.1" /></label>
+								</div>
+								<div class="tool-row" style="flex-wrap:wrap;gap:8px;align-items:center">
+									<button class="btn btn-small" id="pr-cal-reset" type="button">Reset sheet setup</button>
+									<span class="hint" style="margin:0;font-size:0.76rem">Grid is centred on A4; use the offsets to nudge for your printer or sheet.</span>
+								</div>
+							</details>
+						</div>
+						<div class="pr-editor-col">
+							<div class="pr-editor-head">
+								<div><span class="pr-label-name" id="pr-label-title">Label 1</span><span class="pr-label-pos" id="pr-label-pos"></span></div>
+								<label class="tool-check"><input type="checkbox" id="pr-include" checked /> Include in sheet print</label>
+							</div>
+							<div class="fmt-toolbar" id="pr-fmt-toolbar" role="toolbar" aria-label="Label text formatting">
+								<button class="fmt-btn" type="button" data-pr-cmd="bold" title="Bold"><b>B</b></button>
+								<button class="fmt-btn" type="button" data-pr-cmd="italic" title="Italic"><i>I</i></button>
+								<button class="fmt-btn" type="button" data-pr-cmd="underline" title="Underline"><u>U</u></button>
+								<button class="fmt-btn" type="button" data-pr-cmd="strikeThrough" title="Strikethrough"><s>S</s></button>
+								<button class="fmt-btn" type="button" data-pr-cmd="code" title="Code block"><code>`</code></button>
+								<span class="fmt-sep"></span>
+								<select class="fmt-select" id="pr-fmt-heading" title="Heading" aria-label="Heading"><option value="p">Paragraph</option><option value="h1">H1</option><option value="h2">H2</option><option value="h3">H3</option><option value="h4">H4</option></select>
+								<select class="fmt-select" id="pr-fmt-format" title="Block format" aria-label="Block format"><option value="p">Normal</option><option value="pre">Code block</option><option value="blockquote">Quote</option></select>
+								<select class="fmt-select" id="pr-fmt-fontsize" title="Text size — applies to selected text, or to the whole label if nothing is selected" aria-label="Text size"><option value="">Size</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="14">14</option><option value="18">18</option><option value="24">24</option><option value="36">36</option></select>
+								<span class="fmt-sep"></span>
+								<button class="fmt-btn" type="button" data-pr-cmd="insertUnorderedList" title="Bullet list">•</button>
+								<button class="fmt-btn" type="button" data-pr-cmd="insertOrderedList" title="Numbered list">1.</button>
+								<span class="fmt-sep"></span>
+								<button class="fmt-btn" type="button" data-pr-align="left" title="Align left"><span style="display:inline-block;width:14px;text-align:left">≡</span></button>
+								<button class="fmt-btn" type="button" data-pr-align="center" title="Center"><span style="display:inline-block;width:14px;text-align:center">≡</span></button>
+								<button class="fmt-btn" type="button" data-pr-align="right" title="Align right"><span style="display:inline-block;width:14px;text-align:right">≡</span></button>
+								<span class="fmt-sep"></span>
+								<button class="fmt-btn" type="button" data-pr-cmd="createLink" title="Insert link">🔗</button>
+								<button class="fmt-btn" type="button" data-pr-cmd="removeFormat" title="Clear formatting">✕</button>
+								<span class="fmt-sep"></span>
+								<div class="fmt-color-wrap">
+									<button class="fmt-btn" id="pr-btn-text-color" type="button" title="Text color" style="text-decoration:underline;text-decoration-color:var(--accent)">A</button>
+									<div class="fmt-color-picker" id="pr-text-color-picker" hidden></div>
+								</div>
+								<div class="fmt-color-wrap">
+									<button class="fmt-btn" id="pr-btn-highlight" type="button" title="Highlight color">🖍</button>
+									<div class="fmt-color-picker" id="pr-highlight-picker" hidden></div>
+								</div>
+							</div>
+							<div class="pr-editor-stage" id="pr-editor-stage">
+								<div class="pr-editor-scaler" id="pr-editor-scaler">
+									<div class="pr-label-editor pr-label-content" id="pr-editor" contenteditable="true" spellcheck="false" data-placeholder="Type label text…"></div>
+								</div>
+							</div>
+							<div class="pr-editor-foot">
+								<button class="btn btn-small btn-accent" id="pr-print-this" type="button" title="Print only the selected label at its position on the sheet">🖨 Print this label</button>
+								<button class="btn btn-small" id="pr-clear-label" type="button">Clear label</button>
+								<span class="pr-overflow" id="pr-overflow-warn" hidden>⚠ Text may be clipped</span>
+							</div>
+							<p class="hint" style="font-size:0.76rem;margin-top:8px">Text controls match Notes: bold, italic, underline, strikethrough, code, headings, block/quotes, text size, lists, alignment, link, clear formatting, text colour and highlight. With nothing selected, the Size menu sets the label's base text size; with text selected, it changes just that text.</p>
 						</div>
 					</div>
 				</section>
@@ -6947,6 +7083,7 @@ header { align-items: center; }
 			{ tab: document.getElementById('tab-hp'),       panel: document.getElementById('panel-hp') },
 			{ tab: document.getElementById('tab-repair'),   panel: document.getElementById('panel-repair') },
 			{ tab: document.getElementById('tab-scanner'),  panel: document.getElementById('panel-scanner') },
+			{ tab: document.getElementById('tab-printing'), panel: document.getElementById('panel-printing') },
 			{ tab: document.getElementById('tab-admin'),    panel: document.getElementById('panel-admin') },
 			];
 
@@ -7407,8 +7544,13 @@ header { align-items: center; }
 				try {
 					const saved = JSON.parse(localStorage.getItem(TAB_ORDER_KEY));
 					if (Array.isArray(saved) && saved.length) {
-						const filtered = saved.filter(id => !_dropdownIds.has(id));
-						if (filtered.length) { applyOrder(filtered); localStorage.setItem(TAB_ORDER_KEY, JSON.stringify(filtered)); }
+						const currentIds = Array.from(tabsEl.querySelectorAll('.tab'))
+							.filter(b => b.id && b.id !== ADMIN_ID && b.id !== 'tab-more-trigger' && !b.closest('.tab-more-wrap'))
+							.map(b => b.id)
+							.filter(id => !_dropdownIds.has(id));
+						const filtered = saved.filter(id => currentIds.includes(id));
+						const order = filtered.concat(currentIds.filter(id => !filtered.includes(id)));
+						if (order.length) { applyOrder(order); localStorage.setItem(TAB_ORDER_KEY, JSON.stringify(order)); }
 						else localStorage.removeItem(TAB_ORDER_KEY);
 					}
 				} catch {}
@@ -21140,6 +21282,646 @@ window.createDoc = createDoc;
 window.switchDoc = switchDoc;
 window.renderDocList = renderDocList;
 
+</script>
+
+<script>
+(function () {
+	const panel = document.getElementById('panel-printing');
+	if (!panel) return;
+	const $ = (id) => document.getElementById(id);
+	const KEY = 'ectl_printing_v1';
+	const PAGE_W_MM = 210, PAGE_H_MM = 297, MIN_ITEMS = 24;
+	const DEFAULT_SHEET = { w: 70, h: 36, cols: 3, rows: 8, gapX: 0, gapY: 0, offX: 0, offY: 0 };
+	const COLORS = ['#000000','#434343','#666666','#999999','#b7b7b7','#cccccc','#d9d9d9','#ffffff','#980000','#ff0000','#ff9900','#ffff00','#00ff00','#00ffff','#4a86e8','#0000ff','#9900ff','#ff00ff','#e6b8af','#f4cccc','#fce5cd','#fff2cc','#d9ead3','#d0e0e3','#c9daf8','#cfe2f3','#d9d2e9','#ead1dc','#dd7e6b','#ea9999','#f9cb9c','#ffe599','#b6d7a8','#a2c4c9','#a4c2f4','#9fc5e8','#b4a7d6','#d5a6bd','#c41d25','#e06666','#f6b26b','#ffd966','#93c47d','#76a5af','#6d9eeb','#6fa8dc','#8e7cc3','#c27ba0','#a61c00','#cc0000','#e69138','#f1c232','#6aa84f','#45818e','#3c78d8','#3d85c6','#674ea7','#a64d79'];
+	const calIds = { w: 'pr-cal-w', h: 'pr-cal-h', cols: 'pr-cal-cols', rows: 'pr-cal-rows', gapX: 'pr-cal-gapx', gapY: 'pr-cal-gapy', offX: 'pr-cal-offx', offY: 'pr-cal-offy' };
+
+	const sheetFrame = $('pr-sheet-frame');
+	const sheetEl = $('pr-sheet');
+	const editor = $('pr-editor');
+	const scaler = $('pr-editor-scaler');
+	const stage = $('pr-editor-stage');
+	const titleEl = $('pr-label-title');
+	const posEl = $('pr-label-pos');
+	const includeEl = $('pr-include');
+	const statusEl = $('pr-status');
+	const overflowEl = $('pr-overflow-warn');
+
+	let state = loadState();
+	let selected = 0;
+	let savedRange = null;
+	let saveTimer = null;
+	let statusTimer = null;
+
+	const probe = document.createElement('div');
+	probe.style.cssText = 'position:absolute;left:-9999px;top:-9999px;width:100mm;height:0;visibility:hidden;pointer-events:none;';
+	document.body.appendChild(probe);
+
+	function num(v, fallback, min, max) {
+		if (v === '' || v == null) return fallback;
+		const n = Number(v);
+		if (!isFinite(n)) return fallback;
+		return Math.min(max, Math.max(min, n));
+	}
+	function clampSheet(s) {
+		s = s && typeof s === 'object' ? s : {};
+		return {
+			w: num(s.w, DEFAULT_SHEET.w, 10, 210),
+			h: num(s.h, DEFAULT_SHEET.h, 10, 297),
+			cols: Math.round(num(s.cols, DEFAULT_SHEET.cols, 1, 6)),
+			rows: Math.round(num(s.rows, DEFAULT_SHEET.rows, 1, 12)),
+			gapX: num(s.gapX, DEFAULT_SHEET.gapX, 0, 20),
+			gapY: num(s.gapY, DEFAULT_SHEET.gapY, 0, 20),
+			offX: num(s.offX, DEFAULT_SHEET.offX, -100, 100),
+			offY: num(s.offY, DEFAULT_SHEET.offY, -100, 100),
+		};
+	}
+	function cleanHtml(html) {
+		const tpl = document.createElement('template');
+		tpl.innerHTML = String(html || '');
+		tpl.content.querySelectorAll('script, style, iframe, object, embed, link, meta, form').forEach((n) => n.remove());
+		tpl.content.querySelectorAll('*').forEach((el) => {
+			Array.from(el.attributes).forEach((a) => {
+				const n = a.name.toLowerCase();
+				if (n.indexOf('on') === 0) el.removeAttribute(a.name);
+				else if ((n === 'href' || n === 'src') && /^\s*javascript:/i.test(a.value)) el.removeAttribute(a.name);
+			});
+		});
+		return tpl.innerHTML;
+	}
+	function isEmpty(html) {
+		const d = document.createElement('div');
+		d.innerHTML = String(html || '');
+		return !d.textContent.replace(/\u200b/g, '').trim();
+	}
+	function makeItem(src) {
+		src = src && typeof src === 'object' ? src : {};
+		return {
+			html: cleanHtml(src.html || ''),
+			baseFont: num(src.baseFont, 12, 4, 96),
+			align: ['left', 'center', 'right'].indexOf(src.align) !== -1 ? src.align : 'left',
+			include: src.include !== false,
+		};
+	}
+	function ensureItems(items, sheet) {
+		const total = Math.max(MIN_ITEMS, sheet.cols * sheet.rows);
+		while (items.length < total) items.push(makeItem({}));
+	}
+	function loadState() {
+		let raw = null;
+		try { raw = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+		const sheet = clampSheet(raw && raw.sheet);
+		const items = Array.isArray(raw && raw.items) ? raw.items.map(makeItem) : [];
+		ensureItems(items, sheet);
+		return { sheet: sheet, items: items };
+	}
+	function save() {
+		ensureItems(state.items, state.sheet);
+		clearTimeout(saveTimer);
+		saveTimer = setTimeout(saveNow, 200);
+	}
+	function saveNow() {
+		clearTimeout(saveTimer);
+		try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+	}
+	function setStatus(msg) {
+		if (!statusEl) return;
+		statusEl.textContent = msg || '';
+		clearTimeout(statusTimer);
+		if (msg) statusTimer = setTimeout(() => { if (statusEl.textContent === msg) statusEl.textContent = ''; }, 6000);
+	}
+	function totalSlots() {
+		const s = state.sheet;
+		return Math.max(1, Math.min(state.items.length, s.cols * s.rows));
+	}
+	function currentItem() { return state.items[selected]; }
+	function pxPerMm() {
+		const w = probe.getBoundingClientRect().width;
+		return w > 0 ? w / 100 : 3.7795275591;
+	}
+	function slotPos(i) {
+		const s = state.sheet;
+		const col = i % s.cols, row = Math.floor(i / s.cols);
+		const gridW = s.cols * s.w + Math.max(0, s.cols - 1) * s.gapX;
+		const gridH = s.rows * s.h + Math.max(0, s.rows - 1) * s.gapY;
+		return {
+			x: (PAGE_W_MM - gridW) / 2 + col * (s.w + s.gapX) + s.offX,
+			y: (PAGE_H_MM - gridH) / 2 + row * (s.h + s.gapY) + s.offY,
+			w: s.w,
+			h: s.h,
+		};
+	}
+	function applyItemStyle(el, it) {
+		if (!el || !it) return;
+		el.style.fontSize = it.baseFont + 'pt';
+		el.style.textAlign = it.align || 'left';
+	}
+	function applySlotState(slot, it, i) {
+		if (!slot || !it) return;
+		const empty = isEmpty(it.html);
+		slot.classList.toggle('selected', i === selected);
+		slot.classList.toggle('excluded', !empty && it.include === false);
+		slot.classList.toggle('empty', empty);
+	}
+
+	// ── Sheet preview ──────────────────────────────────────────
+	function renderSheet() {
+		if (!sheetEl) return;
+		ensureItems(state.items, state.sheet);
+		const total = totalSlots();
+		if (selected >= total) selected = total - 1;
+		if (selected < 0) selected = 0;
+		sheetEl.innerHTML = '';
+		for (let i = 0; i < total; i++) {
+			const it = state.items[i];
+			const p = slotPos(i);
+			const slot = document.createElement('div');
+			slot.className = 'pr-sheet-label';
+			slot.dataset.prSlot = String(i);
+			slot.title = 'Label ' + (i + 1);
+			slot.style.cssText = 'left:' + p.x + 'mm;top:' + p.y + 'mm;width:' + p.w + 'mm;height:' + p.h + 'mm;';
+			const inner = document.createElement('div');
+			inner.className = 'pr-sheet-label-inner';
+			const content = document.createElement('div');
+			content.className = 'pr-sheet-label-content pr-label-content';
+			content.innerHTML = cleanHtml(it.html);
+			applyItemStyle(content, it);
+			inner.appendChild(content);
+			const badge = document.createElement('span');
+			badge.className = 'pr-slot-num';
+			badge.textContent = String(i + 1);
+			slot.appendChild(inner);
+			slot.appendChild(badge);
+			applySlotState(slot, it, i);
+			sheetEl.appendChild(slot);
+		}
+		layoutSheet();
+	}
+	function updateSlot(i) {
+		if (!sheetEl) return;
+		const slot = sheetEl.querySelector('[data-pr-slot="' + i + '"]');
+		if (!slot) return;
+		const it = state.items[i];
+		if (!it) return;
+		const content = slot.querySelector('.pr-sheet-label-content');
+		if (content) {
+			content.innerHTML = cleanHtml(it.html);
+			applyItemStyle(content, it);
+		}
+		applySlotState(slot, it, i);
+	}
+	function layoutSheet() {
+		if (!sheetFrame || !sheetEl) return;
+		const w = sheetFrame.clientWidth;
+		if (!w) return;
+		const scale = w / (PAGE_W_MM * pxPerMm());
+		sheetFrame.style.height = (PAGE_H_MM * pxPerMm() * scale) + 'px';
+		sheetEl.style.transform = 'scale(' + scale + ')';
+	}
+	function layoutEditor() {
+		if (!stage || !editor || !scaler) return;
+		const avail = stage.clientWidth - 24;
+		if (avail <= 0) return;
+		const ppm = pxPerMm();
+		const s = state.sheet;
+		const wPx = s.w * ppm, hPx = s.h * ppm;
+		const zoom = Math.max(0.5, Math.min(2.2, avail / wPx));
+		scaler.style.width = (wPx * zoom) + 'px';
+		scaler.style.height = (hPx * zoom) + 'px';
+		editor.style.width = s.w + 'mm';
+		editor.style.height = s.h + 'mm';
+		editor.style.transform = 'scale(' + zoom + ')';
+		checkOverflow();
+	}
+	function checkOverflow() {
+		if (!overflowEl || !editor) return;
+		const over = editor.scrollHeight > editor.clientHeight + 1 || editor.scrollWidth > editor.clientWidth + 1;
+		overflowEl.hidden = !over;
+	}
+
+	// ── Label editor ───────────────────────────────────────────
+	function updateTitle() {
+		const total = totalSlots();
+		const s = state.sheet;
+		if (titleEl) titleEl.textContent = 'Label ' + (selected + 1) + ' / ' + total;
+		const row = Math.floor(selected / s.cols) + 1, col = (selected % s.cols) + 1;
+		if (posEl) posEl.textContent = 'Row ' + row + ' · Col ' + col;
+	}
+	function loadEditor(focus) {
+		const it = currentItem();
+		if (!it) return;
+		editor.innerHTML = it.html;
+		applyItemStyle(editor, it);
+		if (includeEl) includeEl.checked = it.include !== false;
+		savedRange = null;
+		updateAlignButtons();
+		updateTitle();
+		checkOverflow();
+		if (focus) focusEditorEnd();
+	}
+	function selectLabel(i, opts) {
+		opts = opts || {};
+		const total = totalSlots();
+		i = Math.max(0, Math.min(total - 1, i));
+		if (i === selected) {
+			if (opts.focus) focusEditorEnd();
+			return;
+		}
+		selected = i;
+		renderSheet();
+		loadEditor(false);
+		layoutEditor();
+		if (opts.focus) focusEditorEnd();
+	}
+	function focusEditorEnd() {
+		if (!editor) return;
+		editor.focus({ preventScroll: true });
+		const range = document.createRange();
+		range.selectNodeContents(editor);
+		range.collapse(false);
+		const sel = window.getSelection();
+		sel.removeAllRanges();
+		sel.addRange(range);
+		savedRange = range.cloneRange();
+	}
+	function rememberSelection() {
+		const sel = window.getSelection();
+		if (!sel || !sel.rangeCount) return;
+		const r = sel.getRangeAt(0);
+		if (editor.contains(r.commonAncestorContainer)) savedRange = r.cloneRange();
+	}
+	function restoreSelection() {
+		const range = savedRange;
+		const hasRange = !!(range && editor.contains(range.commonAncestorContainer));
+		if (document.activeElement !== editor) editor.focus({ preventScroll: true });
+		if (hasRange) {
+			const sel = window.getSelection();
+			sel.removeAllRanges();
+			sel.addRange(range);
+			return true;
+		}
+		return false;
+	}
+	function focusEditorWithRange(range) {
+		if (document.activeElement !== editor) editor.focus({ preventScroll: true });
+		if (range && editor.contains(range.commonAncestorContainer)) {
+			const sel = window.getSelection();
+			sel.removeAllRanges();
+			sel.addRange(range);
+			savedRange = range.cloneRange();
+		} else {
+			rememberSelection();
+		}
+	}
+	function syncFromEditor() {
+		const it = currentItem();
+		if (!it) return;
+		it.html = editor.innerHTML;
+		updateSlot(selected);
+		checkOverflow();
+		save();
+	}
+	function execCmd(cmd, val) {
+		restoreSelection();
+		try { document.execCommand('styleWithCSS', false, true); } catch (e) {}
+		let ok = false;
+		try { ok = document.execCommand(cmd, false, val === undefined ? undefined : val); } catch (e) {}
+		try { document.execCommand('styleWithCSS', false, false); } catch (e) {}
+		syncFromEditor();
+		rememberSelection();
+		const r = savedRange;
+		if (document.activeElement !== editor) {
+			editor.focus({ preventScroll: true });
+			if (r && editor.contains(r.commonAncestorContainer)) {
+				const sel = window.getSelection();
+				sel.removeAllRanges();
+				sel.addRange(r);
+			}
+		}
+		return ok;
+	}
+	function applyFontSize(pt) {
+		if (!isFinite(pt) || pt <= 0) return;
+		restoreSelection();
+		const sel = window.getSelection();
+		const range = sel && sel.rangeCount ? sel.getRangeAt(0) : null;
+		const hasSel = !!(range && !range.collapsed && editor.contains(range.commonAncestorContainer));
+		if (hasSel) {
+			const frag = range.extractContents();
+			const walker = document.createTreeWalker(frag, NodeFilter.SHOW_TEXT);
+			const nodes = [];
+			while (walker.nextNode()) nodes.push(walker.currentNode);
+			for (const node of nodes) {
+				if (!node.nodeValue) continue;
+				const span = document.createElement('span');
+				span.style.fontSize = pt + 'pt';
+				node.parentNode.insertBefore(span, node);
+				span.appendChild(node);
+			}
+			range.insertNode(frag);
+			syncFromEditor();
+			rememberSelection();
+			focusEditorWithRange(savedRange);
+		} else {
+			const it = currentItem();
+			if (!it) return;
+			it.baseFont = pt;
+			applyItemStyle(editor, it);
+			updateSlot(selected);
+			checkOverflow();
+			save();
+			focusEditorWithRange(savedRange);
+		}
+	}
+
+	// ── Formatting toolbar ─────────────────────────────────────
+	const alignBtns = Array.from(panel.querySelectorAll('[data-pr-align]'));
+	function updateAlignButtons() {
+		const it = currentItem();
+		const a = (it && it.align) || 'left';
+		alignBtns.forEach((b) => b.classList.toggle('active', b.dataset.prAlign === a));
+	}
+	function bindSelect(id, handler) {
+		const el = $(id);
+		if (!el) return;
+		el.addEventListener('mousedown', rememberSelection);
+		el.addEventListener('change', () => { handler(el.value, el); });
+	}
+	function setupToolbar() {
+		panel.querySelectorAll('#pr-fmt-toolbar [data-pr-cmd]').forEach((btn) => {
+			btn.addEventListener('mousedown', (e) => e.preventDefault());
+			btn.addEventListener('click', () => {
+				const cmd = btn.dataset.prCmd;
+				if (cmd === 'code') { execCmd('formatBlock', '<pre>'); return; }
+				if (cmd === 'createLink') {
+					const url = prompt('Link URL:');
+					if (url) execCmd('createLink', url);
+					return;
+				}
+				execCmd(cmd);
+			});
+		});
+		alignBtns.forEach((btn) => {
+			btn.addEventListener('mousedown', (e) => e.preventDefault());
+			btn.addEventListener('click', () => {
+				const it = currentItem();
+				if (!it) return;
+				it.align = btn.dataset.prAlign || 'left';
+				applyItemStyle(editor, it);
+				updateSlot(selected);
+				updateAlignButtons();
+				save();
+			});
+		});
+		bindSelect('pr-fmt-heading', (v, el) => {
+			restoreSelection();
+			execCmd('formatBlock', '<' + (v || 'p') + '>');
+			el.value = 'p';
+		});
+		bindSelect('pr-fmt-format', (v, el) => {
+			restoreSelection();
+			execCmd('formatBlock', '<' + (v || 'p') + '>');
+			el.value = 'p';
+		});
+		bindSelect('pr-fmt-fontsize', (v, el) => {
+			if (!v) return;
+			applyFontSize(Number(v));
+			el.value = '';
+		});
+		['pr-text-color-picker', 'pr-highlight-picker'].forEach((pid) => {
+			const picker = $(pid);
+			if (!picker) return;
+			const mode = pid === 'pr-highlight-picker' ? 'hiliteColor' : 'foreColor';
+			COLORS.forEach((c) => {
+				const sw = document.createElement('button');
+				sw.type = 'button';
+				sw.className = 'fmt-color-swatch';
+				sw.style.background = c;
+				sw.title = c;
+				sw.addEventListener('mousedown', (e) => e.preventDefault());
+				sw.addEventListener('click', (e) => {
+					e.preventDefault();
+					e.stopPropagation();
+					execCmd(mode, c);
+					picker.hidden = true;
+				});
+				picker.appendChild(sw);
+			});
+		});
+		const colorBtn = $('pr-btn-text-color'), hlBtn = $('pr-btn-highlight');
+		colorBtn?.addEventListener('mousedown', (e) => e.preventDefault());
+		hlBtn?.addEventListener('mousedown', (e) => e.preventDefault());
+		colorBtn?.addEventListener('click', (e) => {
+			e.stopPropagation();
+			const p = $('pr-text-color-picker'), q = $('pr-highlight-picker');
+			if (q) q.hidden = true;
+			if (p) p.hidden = !p.hidden;
+		});
+		hlBtn?.addEventListener('click', (e) => {
+			e.stopPropagation();
+			const p = $('pr-highlight-picker'), q = $('pr-text-color-picker');
+			if (q) q.hidden = true;
+			if (p) p.hidden = !p.hidden;
+		});
+	}
+
+	// ── Sheet setup ────────────────────────────────────────────
+	function renderCal() {
+		Object.keys(calIds).forEach((k) => {
+			const el = $(calIds[k]);
+			if (el) el.value = state.sheet[k];
+		});
+	}
+	function applyCalFromInputs() {
+		const s = state.sheet;
+		const prevSelected = selected;
+		s.w = num($('pr-cal-w')?.value, s.w, 10, 210);
+		s.h = num($('pr-cal-h')?.value, s.h, 10, 297);
+		s.cols = Math.round(num($('pr-cal-cols')?.value, s.cols, 1, 6));
+		s.rows = Math.round(num($('pr-cal-rows')?.value, s.rows, 1, 12));
+		s.gapX = num($('pr-cal-gapx')?.value, s.gapX, 0, 20);
+		s.gapY = num($('pr-cal-gapy')?.value, s.gapY, 0, 20);
+		s.offX = num($('pr-cal-offx')?.value, s.offX, -100, 100);
+		s.offY = num($('pr-cal-offy')?.value, s.offY, -100, 100);
+		ensureItems(state.items, s);
+		selected = Math.max(0, Math.min(totalSlots() - 1, selected));
+		renderCal();
+		renderSheet();
+		if (selected !== prevSelected) loadEditor(false);
+		updateTitle();
+		layoutEditor();
+		save();
+	}
+	function setupSheetSetup() {
+		Object.keys(calIds).forEach((k) => {
+			const el = $(calIds[k]);
+			if (el) el.addEventListener('change', applyCalFromInputs);
+		});
+		$('pr-cal-reset')?.addEventListener('click', () => {
+			state.sheet = { w: DEFAULT_SHEET.w, h: DEFAULT_SHEET.h, cols: DEFAULT_SHEET.cols, rows: DEFAULT_SHEET.rows, gapX: DEFAULT_SHEET.gapX, gapY: DEFAULT_SHEET.gapY, offX: DEFAULT_SHEET.offX, offY: DEFAULT_SHEET.offY };
+			ensureItems(state.items, state.sheet);
+			selected = Math.max(0, Math.min(totalSlots() - 1, selected));
+			renderCal();
+			renderSheet();
+			loadEditor(false);
+			layoutEditor();
+			updateTitle();
+			save();
+			setStatus('Sheet setup reset to 70 × 36 mm, 3 × 8.');
+		});
+	}
+
+	// ── Printing ───────────────────────────────────────────────
+	function collectPrintIndices() {
+		const out = [];
+		const total = totalSlots();
+		for (let i = 0; i < total; i++) {
+			const it = state.items[i];
+			if (!it || it.include === false || isEmpty(it.html)) continue;
+			out.push(i);
+		}
+		return out;
+	}
+	function buildPrintHtml(indices) {
+		const s = state.sheet;
+		const ids = Array.from(new Set(indices || []))
+			.filter((i) => Number.isInteger(i) && i >= 0 && i < totalSlots())
+			.sort((a, b) => a - b);
+		const parts = [];
+		ids.forEach((i) => {
+			const it = state.items[i];
+			if (!it || isEmpty(it.html)) return;
+			const p = slotPos(i);
+			parts.push(
+				'<div class="lbl" style="left:' + p.x + 'mm;top:' + p.y + 'mm;width:' + p.w + 'mm;height:' + p.h + 'mm;">' +
+				'<div class="lbl-in pr-print-content" style="font-size:' + it.baseFont + 'pt;text-align:' + (it.align || 'left') + ';">' +
+				cleanHtml(it.html) +
+				'</div></div>'
+			);
+		});
+		if (!parts.length) return '';
+		const typo = [
+			'.pr-print-content p,.pr-print-content div{margin:0}',
+			'.pr-print-content h1,.pr-print-content h2,.pr-print-content h3,.pr-print-content h4{margin:0;line-height:1.12;font-weight:700}',
+			'.pr-print-content h1{font-size:1.5em}',
+			'.pr-print-content h2{font-size:1.35em}',
+			'.pr-print-content h3{font-size:1.2em}',
+			'.pr-print-content h4{font-size:1.05em}',
+			'.pr-print-content ul,.pr-print-content ol{margin:0;padding-left:1.15em}',
+			'.pr-print-content li{margin:0}',
+			'.pr-print-content pre,.pr-print-content code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}',
+			'.pr-print-content pre{margin:0;white-space:pre-wrap;word-break:break-word;font-size:0.9em}',
+			'.pr-print-content blockquote{margin:0;padding-left:1em;border-left:0.5mm solid #94a3b8}',
+			'.pr-print-content a{color:inherit;text-decoration:underline}',
+		].join('');
+		const css = [
+			'@page{size:A4 portrait;margin:0}',
+			'html,body{margin:0;padding:0}',
+			'*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}',
+			'html,body{width:210mm;height:297mm;overflow:hidden}',
+			'body{background:#e5e7eb}',
+			'.page{position:relative;width:210mm;height:297mm;overflow:hidden;background:#fff;color:#000}',
+			'.lbl{position:absolute;overflow:hidden;background:#fff;color:#000}',
+			'.lbl-in{position:absolute;inset:0;padding:3mm;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.25;word-wrap:break-word;overflow-wrap:anywhere}',
+			typo,
+			'@media print{body{background:#fff}}',
+		].join('');
+		const title = 'Labels ' + s.w + ' × ' + s.h + ' mm';
+		return '<!doctype html><html><head><meta charset="utf-8"><title>' + title + '</title><style>' + css + '</style></head><body><div class="page">' + parts.join('') + '</div></body></html>';
+	}
+	function printLabels(indices) {
+		const html = buildPrintHtml(indices);
+		if (!html) { setStatus('Nothing to print.'); return; }
+		const w = window.open('', '_blank');
+		if (!w) { setStatus('Popup blocked — allow popups to print.'); return; }
+		const count = Array.from(new Set(indices)).filter((i) => {
+			const it = state.items[i];
+			return it && !isEmpty(it.html);
+		}).length;
+		w.document.open();
+		w.document.write(html);
+		w.document.close();
+		setStatus('Sent ' + count + ' label' + (count === 1 ? '' : 's') + ' to print.');
+		setTimeout(() => { try { w.focus(); w.print(); } catch (e) {} }, 400);
+	}
+
+	// ── Wiring ─────────────────────────────────────────────────
+	editor.addEventListener('input', () => { syncFromEditor(); rememberSelection(); });
+	editor.addEventListener('keyup', rememberSelection);
+	editor.addEventListener('mouseup', rememberSelection);
+	editor.addEventListener('blur', () => { syncFromEditor(); });
+	editor.addEventListener('paste', (e) => {
+		e.preventDefault();
+		const text = ((e.clipboardData || window.clipboardData).getData('text/plain') || '').replace(/\r\n?/g, '\n');
+		try { document.execCommand('insertText', false, text); } catch (err) {}
+		syncFromEditor();
+	});
+	editor.addEventListener('dragover', (e) => e.preventDefault());
+	editor.addEventListener('drop', (e) => e.preventDefault());
+	document.addEventListener('selectionchange', rememberSelection);
+
+	sheetEl?.addEventListener('click', (e) => {
+		const slot = e.target.closest ? e.target.closest('[data-pr-slot]') : null;
+		if (!slot) return;
+		selectLabel(Number(slot.dataset.prSlot), { focus: true });
+	});
+	includeEl?.addEventListener('change', () => {
+		const it = currentItem();
+		if (!it) return;
+		it.include = includeEl.checked;
+		updateSlot(selected);
+		save();
+	});
+	$('pr-clear-label')?.addEventListener('click', () => {
+		const it = currentItem();
+		if (!it) return;
+		it.html = '';
+		editor.innerHTML = '';
+		applyItemStyle(editor, it);
+		syncFromEditor();
+		if (document.activeElement === editor) focusEditorEnd();
+	});
+	$('pr-clear-all')?.addEventListener('click', () => {
+		if (!confirm('Clear all labels?')) return;
+		state.items.forEach((it) => { it.html = ''; it.align = 'left'; it.include = true; });
+		renderSheet();
+		loadEditor(false);
+		layoutEditor();
+		setStatus('All labels cleared.');
+		save();
+	});
+	$('pr-print-sheet')?.addEventListener('click', () => {
+		const ids = collectPrintIndices();
+		if (!ids.length) { setStatus('No included labels with content to print.'); return; }
+		printLabels(ids);
+	});
+	$('pr-print-this')?.addEventListener('click', () => {
+		const it = currentItem();
+		if (!it || isEmpty(it.html)) { setStatus('This label is empty.'); return; }
+		printLabels([selected]);
+	});
+	window.addEventListener('beforeunload', saveNow);
+
+	if (window.ResizeObserver) {
+		const ro = new ResizeObserver(() => { layoutSheet(); layoutEditor(); });
+		if (sheetFrame) ro.observe(sheetFrame);
+		if (stage) ro.observe(stage);
+	}
+	window.addEventListener('resize', () => { layoutSheet(); layoutEditor(); });
+	document.getElementById('tab-printing')?.addEventListener('click', () => {
+		setTimeout(() => { layoutSheet(); layoutEditor(); }, 80);
+	});
+
+	setupToolbar();
+	setupSheetSetup();
+	renderCal();
+	renderSheet();
+	loadEditor(false);
+	layoutSheet();
+	layoutEditor();
+	requestAnimationFrame(() => { layoutSheet(); layoutEditor(); });
+
+	window.EctlPrinting = { buildPrintHtml: buildPrintHtml, print: printLabels };
+})();
 </script>
 
 	<!-- ══ HIDDEN .MD IMPORT INPUT ────────────────────────────────── -->
